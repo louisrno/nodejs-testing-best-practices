@@ -11,6 +11,22 @@ on:
     branches: [master]
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      nestjs: ${{ steps.filter.outputs.nestjs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            app:
+              - 'example-application/**'
+            nestjs:
+              - 'recipes/nestjs/**'
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -30,7 +46,8 @@ jobs:
       - run: npm i
 
   test:
-    needs: build
+    needs: [build, changes]
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +67,8 @@ jobs:
       - run: npm test
 
   test-nestjs:
-    needs: build
+    needs: [build, changes]
+    if: needs.changes.outputs.nestjs == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
