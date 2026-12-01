@@ -11,22 +11,6 @@ on:
     branches: [master]
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      app: ${{ steps.filter.outputs.app }}
-      nestjs: ${{ steps.filter.outputs.nestjs }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            app:
-              - 'example-application/**'
-            nestjs:
-              - 'recipes/nestjs/**'
-
   build:
     runs-on: ubuntu-latest
     steps:
@@ -45,30 +29,8 @@ jobs:
             ${{ runner.os }}-node-
       - run: npm i
 
-  test:
-    needs: [build, changes]
-    if: needs.changes.outputs.app == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-      - name: Cache node_modules
-        uses: actions/cache@v4
-        with:
-          path: |
-            node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-      - run: npm i
-      - run: npm test
-
   test-nestjs:
-    needs: [build, changes]
-    if: needs.changes.outputs.nestjs == 'true'
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,3 +48,23 @@ jobs:
             ${{ runner.os }}-node-
       - run: npm i
       - run: npm run test:nestjs
+
+  test:
+    needs: test-nestjs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      - run: npm i
+      - run: npm test
