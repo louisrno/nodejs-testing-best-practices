@@ -12,6 +12,10 @@ on:
       - 'recipes/nestjs/**'
       - '!**.md'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-nestjs:
     runs-on: ubuntu-latest
