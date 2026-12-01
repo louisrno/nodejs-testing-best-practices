@@ -13,4 +13,3 @@ start()
   .catch((error) => {
     console.log('App occured during startup', error);
   });
-// td processing marker
